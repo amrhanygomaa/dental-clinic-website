@@ -1,0 +1,87 @@
+---
+import type { SiteContent } from '../data/content';
+import SectionLabel from './SectionLabel.astro';
+import Button from './Button.astro';
+
+interface Props {
+  content: Pick<SiteContent, 'lang' | 'clinic' | 'installments'> & Partial<Pick<SiteContent, 'partners'>>;
+}
+
+const { content } = Astro.props;
+const { installments } = content;
+const { installmentImage } = content.clinic;
+const isArabic = content.lang === 'ar';
+---
+
+<section class="installments container" id="installments" aria-labelledby="installments-heading">
+  <div class="installments__box">
+    <SectionLabel label={installments.label} count={installments.count} />
+
+    <div class="installments__grid grid">
+      <div class="installments__intro">
+        <h2 id="installments-heading" data-reveal>
+          <span class="rich">{installments.headingPre}</span>
+          <mark class="installments__ring">
+            {installments.headingRing}
+            <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M90 8C70-2 15 0 5 18c-7 16 55 24 87 12 12-6 6-20-14-24"></path>
+            </svg>
+          </mark>
+        </h2>
+        <p class="installments__lead lead" data-reveal style="--i: 1">{installments.lead}</p>
+      </div>
+
+      {installmentImage && <div class="installments__portrait" data-reveal="portrait">
+        <picture style="--photo-focus: 50% 18%">
+          <img
+            {...installmentImage}
+            alt={installments.doctorAlt}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </div>}
+
+      <ol class="installments__steps" data-reveal>
+        {installments.steps.map((step, idx) => (
+          <li class="installments__step" data-reveal style={`--i: ${idx}`}>
+            <span class="installments__number" aria-hidden="true">{step.number}</span>
+            <p>
+              <span class="installments__step-copy">
+                <strong>{step.title}</strong> — {step.desc}
+              </span>
+            </p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="installments__actions" data-reveal>
+        <Button
+          variant="on-blue"
+          class="installments__cta"
+          href={content.clinic.financingUrl || content.clinic.bookingUrl}
+          target="_blank"
+          icon="whatsapp"
+        >
+          {installments.cta}
+        </Button>
+        <p class="installments__note">{installments.note}</p>
+      </div>
+    </div>
+
+    {Boolean(content.partners?.items.length) && <ul class="installments__providers" aria-label={isArabic ? 'شركات التقسيط' : 'Installment providers'}>
+      {content.partners?.items.map((item) => (
+        <li style={`--optical: ${item.optical}`}>
+          <img
+            src={item.financingSrc ?? item.src}
+            width={item.width}
+            height={item.height}
+            alt={item.name}
+            loading="lazy"
+            decoding="async"
+          />
+        </li>
+      ))}
+    </ul>}
+  </div>
+</section>

@@ -1,0 +1,135 @@
+---
+import type { SiteContent } from '../data/content';
+import SectionLabel from './SectionLabel.astro';
+import Button from './Button.astro';
+
+interface Props {
+  content: Pick<SiteContent, 'clinic' | 'beforeAfter'>;
+}
+
+const { content } = Astro.props;
+const { beforeAfter } = content;
+const defaultCase = beforeAfter.cases[0];
+---
+
+<section
+  class="ba section container"
+  id="before-after"
+  aria-labelledby="ba-heading"
+  data-comparison
+  data-before={beforeAfter.beforePill}
+  data-value-template={beforeAfter.valueTemplate}
+>
+  <SectionLabel label={beforeAfter.label} count={beforeAfter.count} />
+
+  <div class="ba__intro">
+    <h2 id="ba-heading" data-reveal>
+      <span class="rich">{beforeAfter.headingPre} <em class="accent">{beforeAfter.headingAccent}</em></span>
+    </h2>
+    <p class="ba__lead" data-reveal style="--i: 1">{beforeAfter.lead}</p>
+  </div>
+
+  <div class="ba__viewer">
+    <div id="ba-panel" class="ba__panel">
+      <h3 class="ba__fallback-title">{defaultCase.tabLabel}</h3>
+      <div class="ba__stage" data-comparison-stage data-reveal="comparison">
+        <div class="ba__images" data-comparison-images>
+          <figure class="ba__photo ba__photo--after">
+            <picture>
+              <img
+                src={defaultCase.afterSrc}
+                width="1080"
+                height="810"
+                alt={defaultCase.afterAlt}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption class="ba__pill">{beforeAfter.afterPill}</figcaption>
+          </figure>
+          <figure class="ba__photo ba__photo--before">
+            <picture>
+              <img
+                src={defaultCase.beforeSrc}
+                width="1080"
+                height="810"
+                alt={defaultCase.beforeAlt}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption class="ba__pill">{beforeAfter.beforePill}</figcaption>
+          </figure>
+        </div>
+        <span class="ba__divider" aria-hidden="true">
+          <span class="ba__handle">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m8 8-4 4 4 4m8-8 4 4-4 4M4 12h16"></path>
+            </svg>
+          </span>
+        </span>
+        <input
+          class="ba__range"
+          data-comparison-range
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="50"
+          aria-label={beforeAfter.rangeAria}
+          aria-valuetext={beforeAfter.valueTemplate.replace('{n}', '50')}
+        />
+      </div>
+    </div>
+
+    <div class="ba__tabs" role="tablist" aria-labelledby="ba-heading" data-comparison-tabs>
+      {beforeAfter.cases.map((c, idx) => (
+        <button
+          class="ba__tab"
+          type="button"
+          role="tab"
+          id={`ba-tab-${idx + 1}`}
+          aria-controls="ba-panel"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? 0 : -1}
+          data-comparison-tab={idx}
+        >
+          <img src={c.thumbSrc} width="56" height="42" alt="" loading="lazy" decoding="async" />
+          <span>{c.tabLabel}</span>
+        </button>
+      ))}
+    </div>
+
+    {beforeAfter.cases.map((c, idx) => (
+      <template data-comparison-template={idx}>
+        <figure class="ba__photo ba__photo--after">
+          <picture>
+            <img src={c.afterSrc} width="1080" height="810" alt={c.afterAlt} loading="lazy" decoding="async" />
+          </picture>
+          <figcaption class="ba__pill">{beforeAfter.afterPill}</figcaption>
+        </figure>
+        <figure class="ba__photo ba__photo--before">
+          <picture>
+            <img src={c.beforeSrc} width="1080" height="810" alt={c.beforeAlt} loading="lazy" decoding="async" />
+          </picture>
+          <figcaption class="ba__pill">{beforeAfter.beforePill}</figcaption>
+        </figure>
+      </template>
+    ))}
+  </div>
+
+  <div class="ba__actions">
+    <Button
+      variant="secondary"
+      href={content.clinic.bookingUrl}
+      target="_blank"
+      icon="arrow-up-right"
+    >
+      {beforeAfter.cta}
+    </Button>
+  </div>
+</section>
+
+<script>
+  import '../scripts/before-after.js';
+</script>

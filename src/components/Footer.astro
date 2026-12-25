@@ -1,0 +1,87 @@
+---
+import type { ClinicPageContent } from '../data/content';
+
+interface Props {
+  content: ClinicPageContent;
+}
+
+const { content } = Astro.props;
+const { footer, clinic } = content;
+const isArabic = content.lang === 'ar';
+const links = footer.links ?? [
+  { href: '#doctor', label: isArabic ? 'الدكتور' : 'The Doctor' },
+  { href: '#services', label: isArabic ? 'الخدمات' : 'Services' },
+  { href: '#installments', label: isArabic ? 'التقسيط' : 'Installments' },
+  { href: '#before-after', label: isArabic ? 'قبل وبعد' : 'Before & After' },
+  { href: '#faq', label: isArabic ? 'الأسئلة' : 'FAQ' },
+  { href: '#visit', label: isArabic ? 'زورنا' : 'Visit Us' },
+];
+---
+
+<footer class="footer container">
+  <div class="footer__columns">
+    <div class="footer__identity">
+      <a class="footer__brand" href="#top" aria-label={`${clinic.name} — ${content.hero.doctorName}`}>
+        <img class="footer__logo" {...clinic.logo} alt="" loading="lazy" decoding="async" />
+        <span class="footer__divider" aria-hidden="true"></span>
+        {clinic.signatures
+          ? <img class="footer__signature" {...clinic.signatures.main} alt="" loading="lazy" decoding="async" />
+          : <span class="nav__clinic-name" dir="auto">{clinic.name}</span>}
+      </a>
+      <p>{footer.tagline}</p>
+    </div>
+
+    <nav class="footer__clinic" aria-labelledby="footer-clinic">
+      <h2 id="footer-clinic">{footer.clinicHeading}</h2>
+      <ul>
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </nav>
+
+    {(clinic.facebook || clinic.instagram) && <div class="footer__follow">
+      <h2>{footer.followHeading}</h2>
+      <ul>
+        {clinic.facebook && <li>
+          <a class="footer__social" href={content.clinic.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="facebook">
+                <path d="M14 21v-8h3l.5-4H14V7c0-1 .4-2 2-2h2V1.5c-.7-.1-1.8-.2-3-.2-3 0-5 1.9-5 5.2V9H7v4h3v8"/>
+              </svg>
+            </span>
+          </a>
+        </li>}
+        {clinic.instagram && <li>
+          <a class="footer__social" href={content.clinic.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="instagram">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r=".9" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+          </a>
+        </li>}
+      </ul>
+    </div>}
+  </div>
+
+  <div class="footer__bottom">
+    <p><bdi>{footer.copyright}</bdi></p>
+    {footer.trademarks && <p class="footer__trademarks">{footer.trademarks}</p>}
+    <div class="footer__utilities">
+      <a
+        href={content.nav.langSwitchHref}
+        lang={isArabic ? 'en' : 'ar'}
+        hreflang={isArabic ? 'en' : 'ar'}
+        aria-label={isArabic ? 'View the site in English' : 'اعرض الموقع بالعربي'}
+        data-language-switch
+      >
+        {content.nav.langSwitchLabel}
+      </a>
+      <a href="#top">{footer.backToTop}</a>
+      <a class="footer__credit" href={footer.madeByUrl} target="_blank" rel="noopener noreferrer">
+        {footer.madeBy}
+      </a>
+    </div>
+  </div>
+</footer>

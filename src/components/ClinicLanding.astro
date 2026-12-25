@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { ClinicPageContent } from '../data/content';
+import BeforeAfter from './BeforeAfter.astro';
+import Doctor from './Doctor.astro';
+import FAQ from './FAQ.astro';
+import Hero from './Hero.astro';
+import Installments from './Installments.astro';
+import Partners from './Partners.astro';
+import Reels from './Reels.astro';
+import Reviews from './Reviews.astro';
+import Services from './Services.astro';
+import Visit from './Visit.astro';
+
+interface Props {
+  content: ClinicPageContent;
+}
+
+const { content } = Astro.props;
+const { lang, clinic, partners, reels, installments, beforeAfter, reviews } = content;
+---
+
+<BaseLayout content={content}>
+  <Hero content={content} />
+  {partners && partners.items.length > 0 && <Partners content={{ lang, partners }} />}
+  <Doctor content={content} />
+  {reels && reels.items.length > 0 && <Reels content={{ lang, clinic, reels }} />}
+  <Services content={content} />
+  {installments && <Installments content={{ lang, clinic, installments, partners }} />}
+  {beforeAfter && beforeAfter.cases.length > 0 && <BeforeAfter content={{ clinic, beforeAfter }} />}
+  {reviews && reviews.items.length > 0 && <Reviews reviews={reviews} googleUrl={clinic.reviewsUrl} />}
+  <FAQ content={content} />
+  <Visit content={content} />
+</BaseLayout>

@@ -1,0 +1,115 @@
+---
+import type { ClinicPageContent } from '../data/content';
+import Button from './Button.astro';
+
+interface Props {
+  content: ClinicPageContent;
+}
+
+const { content } = Astro.props;
+const { hero, clinic } = content;
+const { contained, ...heroImage } = clinic.heroImage;
+const isArabic = content.lang === 'ar';
+---
+
+<section class:list={['hero', 'container', 'grid', { 'hero--contained': contained }]} id="hero" aria-labelledby="hero-heading">
+  <div class="hero__copy">
+    <h1 id="hero-heading" class="hero__title">
+      {hero.titleLines.map((line, idx) => (
+        <span class="hero__line">
+          <span class="hero__line-content" style={`--line: ${idx}`}>
+            <span class="rich">
+              {line.accent ? (
+                line.accentFirst ? (
+                  <><em class="accent">{line.accent}</em> {line.text}</>
+                ) : (
+                  <>{line.text} <em class="accent">{line.accent}</em></>
+                )
+              ) : (
+                line.text
+              )}
+            </span>
+          </span>
+        </span>
+      ))}
+    </h1>
+    <p class="hero__lead lead">
+      <span class="rich">{hero.lead}</span>
+    </p>
+    <div class="hero__actions">
+      <Button
+        variant="whatsapp"
+        href={content.clinic.bookingUrl}
+        ariaLabel={`${hero.bookWhatsApp} ${isArabic ? '(بيفتح واتساب)' : '(opens WhatsApp)'}`}
+        target="_blank"
+        icon="whatsapp"
+      >
+        {hero.bookWhatsApp}
+      </Button>
+      <Button
+        variant="secondary"
+        href={`tel:${content.clinic.phones[0].number}`}
+        icon="phone"
+      >
+        {hero.callUs}
+      </Button>
+    </div>
+  </div>
+  <div class="hero__visual">
+    <div class:list={['hero__panel', { 'hero__panel--contained': contained }]}>
+      <div class="hero__portrait-mask">
+        <picture>
+          <img
+            class="hero__portrait"
+            {...heroImage}
+            alt={hero.doctorAlt}
+            fetchpriority="high"
+            loading="eager"
+            decoding="async"
+            sizes="(min-width: 64rem) 40vw, 92vw"
+          />
+        </picture>
+      </div>
+      {hero.installmentsPill && <a class="hero__pill" href={hero.featureHref ?? '#installments'}>
+        <span class="hero__dot" aria-hidden="true"></span>
+        {hero.installmentsPill}
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="arrow-up-right">
+          <path d="M6 18 18 6M6 6h12v12"/>
+        </svg>
+      </a>}
+    </div>
+    <div class="hero__card">
+      <p class="hero__name">{hero.doctorName}</p>
+      <p class="hero__role small muted">{hero.doctorRole}</p>
+      <p class="hero__place small">{hero.doctorPlace}</p>
+      {clinic.signatures && <img class="hero__signature" {...clinic.signatures.main} alt="" />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero--contained .hero__copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__panel--contained {
+    aspect-ratio: 1;
+  }
+
+  .hero__panel--contained .hero__portrait-mask {
+    display: grid;
+    place-items: center;
+    clip-path: none;
+  }
+
+  .hero__panel--contained picture {
+    inline-size: 73%;
+  }
+
+  .hero__panel--contained .hero__portrait {
+    position: static;
+    display: block;
+    inline-size: 100%;
+    border-radius: 50%;
+  }
+</style>

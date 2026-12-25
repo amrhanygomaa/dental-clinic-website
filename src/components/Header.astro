@@ -1,0 +1,61 @@
+---
+import type { ClinicPageContent } from '../data/content';
+
+interface Props {
+  content: ClinicPageContent;
+}
+
+const { content } = Astro.props;
+const { clinic } = content;
+const isArabic = content.lang === 'ar';
+---
+
+<header class="site-header">
+  <nav class="nav container" aria-label={isArabic ? 'الأقسام' : 'Sections'}>
+    <a class="nav__brand" href="#top" aria-label={`${clinic.name} — ${content.hero.doctorName}`}>
+      <span class="nav__lockup">
+        <img class="nav__logo" {...clinic.logo} alt="" />
+        <span class="nav__divider" aria-hidden="true"></span>
+        {clinic.signatures
+          ? <img class="nav__signature" {...clinic.signatures.main} alt="" />
+          : <span class="nav__clinic-name" dir="auto">{clinic.name}</span>}
+      </span>
+      <span class="nav__subtitle">{content.nav.brandSubtitle}</span>
+    </a>
+    <ul class="nav__links">
+      {content.nav.links.map((link) => (
+        <li><a class="nav__section" href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
+    <a
+      class="nav__language"
+      href={content.nav.langSwitchHref}
+      lang={isArabic ? 'en' : 'ar'}
+      hreflang={isArabic ? 'en' : 'ar'}
+      aria-label={isArabic ? 'View the site in English' : 'اعرض الموقع بالعربي'}
+      data-language-switch
+    >
+      {content.nav.langSwitchLabel}
+    </a>
+    <a
+      class="button button--primary nav__booking"
+      href={content.clinic.bookingUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span class="button__label">{content.nav.bookLabel}</span>
+      <span class="button__icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="arrow-up-right">
+          <path d="M6 18 18 6M6 6h12v12"/>
+        </svg>
+      </span>
+    </a>
+  </nav>
+</header>
+
+<style>
+  .nav__clinic-name {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+</style>

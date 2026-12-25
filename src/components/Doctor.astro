@@ -1,0 +1,84 @@
+---
+import type { ClinicPageContent } from '../data/content';
+import SectionLabel from './SectionLabel.astro';
+
+interface Props {
+  content: ClinicPageContent;
+}
+
+const { content } = Astro.props;
+const { doctor, clinic } = content;
+const totalWords = doctor.words.length;
+---
+
+<section class="doctor section container" id="doctor" aria-labelledby="doctor-heading">
+  <SectionLabel label={doctor.label} count={doctor.count} />
+
+  <h2 id="doctor-heading" class="sr-only">{doctor.headingSr}</h2>
+
+  <div class="doctor__grid grid">
+    <p class="doctor__statement statement" data-reveal="words">
+      <span>
+        {doctor.words.map((item, idx) => {
+          const p = (idx / Math.max(1, totalWords - 1)).toFixed(3);
+          return (
+            <Fragment>
+              <span class="w" style={`--p: ${p}`}>
+                <span class="rich">
+                  {item.isAccent ? (
+                    <em class="accent">{item.text}</em>
+                  ) : item.isMark ? (
+                    <mark>{item.text}</mark>
+                  ) : (
+                    item.text
+                  )}
+                </span>
+              </span>{' '}
+            </Fragment>
+          );
+        })}
+      </span>
+    </p>
+
+    <div class="doctor__sign-row">
+      {clinic.signatures && <img
+        class="doctor__signature"
+        {...clinic.signatures.doctor}
+        alt=""
+        loading="lazy"
+      />}
+      <p class="small muted"><bdi>{doctor.signatureCaption}</bdi></p>
+      {content.reels && doctor.cta && <a class="doctor__cta small" href="#reels">{doctor.cta}</a>}
+    </div>
+  </div>
+
+  <ul class="doctor__facts">
+    {doctor.facts.map((fact, idx) => (
+      <li class="doctor__fact" data-reveal style={`--i: ${idx}`}>
+        <span class="doctor__fact-icon">
+          {fact.icon === 'map-pin' && (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="map-pin">
+              <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/>
+              <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+          )}
+          {fact.icon === 'check' && (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="check">
+              <path d="m5 12 4 4L19 6"/>
+            </svg>
+          )}
+          {fact.icon === 'clock' && (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="clock">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          )}
+        </span>
+        <div>
+          <strong><span class="rich">{fact.title}</span></strong>
+          <p class="small muted">{fact.subtitle}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

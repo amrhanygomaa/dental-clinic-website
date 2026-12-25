@@ -1,0 +1,13 @@
+---
+interface Props {
+  label: string;
+  count: string;
+}
+
+const { label, count } = Astro.props;
+---
+
+<header class="section-label">
+  <span class="section-label__pill" aria-hidden="true">{label}</span>
+  <span class="section-label__count" aria-hidden="true">{count}</span>
+</header>

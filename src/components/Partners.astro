@@ -1,0 +1,36 @@
+---
+import type { SiteContent } from '../data/content';
+
+interface Props {
+  content: Pick<SiteContent, 'lang' | 'partners'>;
+}
+
+const { content } = Astro.props;
+const isArabic = content.lang === 'ar';
+---
+
+<div class="partners container">
+  <p class="partners__label" id="partners-label">
+    <span class="rich">{content.partners.label}</span>
+  </p>
+  <div class="partners__window" tabindex="0" role="group" aria-labelledby="partners-label">
+    <div class="partners__viewport">
+      <div class="partners__track">
+        <ul class="partners__list" aria-label={isArabic ? 'شركات التقسيط' : 'Installment providers'}>
+          {content.partners.items.map((item) => (
+            <li class="partners__item" style={`--optical: ${item.optical}`}>
+              <img src={item.src} alt={item.name} width={item.width} height={item.height} loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
+        <ul class="partners__list" aria-hidden="true">
+          {content.partners.items.map((item) => (
+            <li class="partners__item" style={`--optical: ${item.optical}`}>
+              <img src={item.src} alt={item.name} width={item.width} height={item.height} loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

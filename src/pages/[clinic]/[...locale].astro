@@ -1,0 +1,20 @@
+---
+import ClinicLanding from '../../components/ClinicLanding.astro';
+import { clinicDemos, getClinicDemoContent, type ClinicDemo, type ClinicLocale } from '../../data/clinic-demos';
+
+export function getStaticPaths() {
+  return clinicDemos.flatMap((clinic) => [
+    { params: { clinic: clinic.slug, locale: undefined }, props: { clinic, locale: 'ar' } },
+    { params: { clinic: clinic.slug, locale: 'en' }, props: { clinic, locale: 'en' } },
+  ]);
+}
+
+interface Props {
+  clinic: ClinicDemo;
+  locale: ClinicLocale;
+}
+
+const { clinic, locale } = Astro.props;
+---
+
+<ClinicLanding content={getClinicDemoContent(clinic, locale)} />

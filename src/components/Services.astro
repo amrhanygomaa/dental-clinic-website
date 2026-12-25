@@ -1,0 +1,146 @@
+---
+import type { ClinicPageContent } from '../data/content';
+import SectionLabel from './SectionLabel.astro';
+import Button from './Button.astro';
+
+interface Props {
+  content: ClinicPageContent;
+}
+
+const { content } = Astro.props;
+const { services } = content;
+const featuredServices = services.items.filter((s) => s.featured);
+const otherServices = services.items.filter((s) => !s.featured);
+const hasPhotos = services.items.some((service) => service.photo);
+---
+
+<section class="services section container" id="services" aria-labelledby="services-heading">
+  <SectionLabel label={services.label} count={services.count} />
+
+  <div class="services__intro grid">
+    <h2 id="services-heading">
+      <span class="rich">{services.heading} <em class="accent">{services.headingAccent}</em></span>
+    </h2>
+    <p class="services__lead">{services.lead}</p>
+  </div>
+
+  <div class:list={['services__grid', 'grid', { 'services__grid--no-media': !hasPhotos }]}>
+    <div class="services__list">
+      {featuredServices.map((service, idx) => (
+        <details
+          class={`service service--featured`}
+          name="services"
+          open={idx === 0}
+          data-service={service.id}
+          data-reveal
+          style={`--i: ${idx}`}
+        >
+          <summary class="service__summary">
+            <span class="service__number" aria-hidden="true">{service.number}</span>
+            <h3 class="service__name">{service.name}</h3>
+            <span class="service__toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="service__content">
+            {service.photo && <figure class="service__media">
+              <picture class="service__photo" style={`--photo-focus: ${service.photoFocus}`}>
+                <img src={service.photo} width="720" height="720" alt={service.alt} loading="lazy" decoding="async" />
+              </picture>
+              {service.photoCaption && <figcaption class="service__photo-caption">{service.photoCaption}</figcaption>}
+            </figure>}
+            <p class="service__body"><span class="rich">{service.body}</span></p>
+            <Button
+              variant="secondary"
+              class="service__ask"
+              href={content.clinic.bookingUrl}
+              target="_blank"
+              icon="whatsapp"
+            >
+              {service.askText}
+            </Button>
+          </div>
+        </details>
+      ))}
+
+      {otherServices.length > 0 && <p class="services__more">{services.moreLabel}</p>}
+
+      {otherServices.map((service, idx) => (
+        <details
+          class="service"
+          name="services"
+          data-service={service.id}
+          data-reveal
+          style={`--i: ${idx + 4}`}
+        >
+          <summary class="service__summary">
+            <span class="service__number" aria-hidden="true">{service.number}</span>
+            <h3 class="service__name">{service.name}</h3>
+            <span class="service__toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="service__content">
+            {service.photo && <figure class="service__media">
+              <picture class="service__photo" style={`--photo-focus: ${service.photoFocus}`}>
+                <img src={service.photo} width="720" height="720" alt={service.alt} loading="lazy" decoding="async" />
+              </picture>
+              {service.photoCaption && <figcaption class="service__photo-caption">{service.photoCaption}</figcaption>}
+            </figure>}
+            <p class="service__body"><span class="rich">{service.body}</span></p>
+            <Button
+              variant="secondary"
+              class="service__ask"
+              href={content.clinic.bookingUrl}
+              target="_blank"
+              icon="whatsapp"
+            >
+              {service.askText}
+            </Button>
+          </div>
+        </details>
+      ))}
+    </div>
+
+    {hasPhotos && <div class="services__panel" data-services-panel data-active={services.items[0]?.id} aria-hidden="true">
+      {services.items.map((service) => (
+        <figure class="services__figure" data-service-image={service.id}>
+          {service.photo && <picture style={`--photo-focus: ${service.photoFocus}`}>
+            <img
+              src={service.photo}
+              width="720"
+              height="720"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>}
+          <figcaption>
+            {service.name}
+            {service.photoCaption && <span class="services__caption-note">{service.photoCaption}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>}
+  </div>
+</section>
+
+<style>
+  .services__grid--no-media .services__list {
+    grid-column: 1 / -1;
+  }
+
+  .service__media {
+    margin: 0;
+  }
+
+  .service__photo-caption,
+  .services__caption-note {
+    display: block;
+    margin-block-start: .35rem;
+    color: var(--c-muted);
+    font-size: var(--fs-small);
+  }
+
+  @media (min-width: 64rem) {
+    .service__media {
+      display: none;
+    }
+  }
+</style>

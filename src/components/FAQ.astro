@@ -1,0 +1,61 @@
+---
+import type { ClinicPageContent } from '../data/content';
+import SectionLabel from './SectionLabel.astro';
+
+interface Props {
+  content: ClinicPageContent;
+}
+
+const { content } = Astro.props;
+const { faq, clinic } = content;
+---
+
+<section class="faq section container grid" id="faq" aria-labelledby="faq-heading">
+  <div class="faq__intro" data-reveal>
+    <SectionLabel label={faq.label} count={faq.count} />
+
+    <h2 id="faq-heading">
+      <span class="rich">{faq.headingPre} <em class="accent">{faq.headingAccent}</em></span>
+    </h2>
+
+    <a
+      class="faq__more"
+      href={content.clinic.bookingUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span>{faq.moreLabel}</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="whatsapp">
+        <path d="M20.5 11.6a8.6 8.6 0 0 1-12.8 7.5L3 20.5l1.4-4.6a8.6 8.6 0 1 1 16.1-4.3Z"/>
+        <path d="m8.1 7.5 1.4-.2 1.1 2.4-1 .9a8.2 8.2 0 0 0 3.8 3.8l1-.9 2.3 1.1-.2 1.4c-.1.7-.9 1.1-1.7 1-4.2-.8-7.6-4.2-8.1-7.9-.1-.7.5-1.4 1.4-1.6Z"/>
+      </svg>
+    </a>
+
+    {!clinic.heroImage.contained && <picture class="faq__portrait" aria-hidden="true">
+      <img
+        src={clinic.heroImage.src}
+        width="288"
+        height="512"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>}
+  </div>
+
+  <div class="faq__list" data-reveal>
+    {faq.items.map((item) => (
+      <details class="faq__item" name="faq">
+        <summary class="faq__question">
+          <h3><span class="rich">{item.question}</span></h3>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="chevron">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </summary>
+        <div class="faq__answer">
+          <p><span class="rich">{item.answer}</span></p>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>

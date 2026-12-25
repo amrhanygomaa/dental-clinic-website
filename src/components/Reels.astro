@@ -1,0 +1,119 @@
+---
+import type { SiteContent } from '../data/content';
+import SectionLabel from './SectionLabel.astro';
+import Button from './Button.astro';
+
+interface Props {
+  content: Pick<SiteContent, 'lang' | 'clinic' | 'reels'>;
+}
+
+const { content } = Astro.props;
+const { reels } = content;
+const isArabic = content.lang === 'ar';
+---
+
+<section class="reels section container" id="reels" aria-labelledby="reels-heading">
+  <SectionLabel label={reels.label} count={reels.count} />
+
+  <div class="reels__intro grid">
+    <h2 id="reels-heading">
+      <span class="rich">{reels.heading} <em class="accent">{reels.headingAccent}</em></span>
+    </h2>
+    <p class="reels__lead"><span class="rich">{reels.lead}</span></p>
+  </div>
+
+  <ul class="reels__rail">
+    {reels.items.map((item, idx) => (
+      <li class="reels__item" data-reveal style={`--i: ${idx}`}>
+        <div class="reels__item-content">
+          <h3 class="reels__heading">
+            <a
+              class="reels__card"
+              href={item.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={isArabic ? `شغّل الفيديو: ${item.title}` : `Play video: ${item.title}`}
+              data-reel-link
+              data-reel-id={item.id}
+              data-title={item.title}
+              data-poster={item.poster}
+            >
+              <picture>
+                <img
+                  class="reels__poster"
+                  src={item.poster}
+                  width="540"
+                  height="960"
+                  alt={item.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <span class="reels__play">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="play">
+                  <path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+              <span class="reels__caption">
+                <span class="reels__title">{item.title}</span>
+                <span class="reels__duration">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="play">
+                    <path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <bdi dir="ltr">{item.duration}</bdi>
+                </span>
+              </span>
+            </a>
+          </h3>
+          <a class="reels__external" href={item.instagramUrl} target="_blank" rel="noopener noreferrer">
+            {reels.watchOnInstagram}
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="arrow-up-right">
+              <path d="M6 18 18 6M6 6h12v12"/>
+            </svg>
+          </a>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="reels__follow">
+    <p>{reels.followLabel}</p>
+    <Button
+      variant="secondary"
+      href={content.clinic.facebook}
+      target="_blank"
+      icon="facebook"
+    >
+      Facebook
+    </Button>
+    <Button
+      variant="secondary"
+      href={content.clinic.instagram}
+      target="_blank"
+      icon="instagram"
+    >
+      Instagram
+    </Button>
+  </div>
+</section>
+
+<dialog class="reel" aria-labelledby="reel-title" data-reel-dialog>
+  <div class="reel__header">
+    <h3 id="reel-title"></h3>
+    <button class="reel__close" type="button" data-reel-close autofocus>{reels.dialogClose}</button>
+  </div>
+  <video class="reel__video" controls playsinline preload="none" width="540" height="960"></video>
+  <div class="reel__footer">
+    <p class="small">{reels.dialogNote}</p>
+    <a href={content.clinic.instagram} target="_blank" rel="noopener noreferrer" data-reel-instagram>
+      {reels.watchOnInstagram}
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-icon="arrow-up-right">
+        <path d="M6 18 18 6M6 6h12v12"/>
+      </svg>
+    </a>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/reels.js';
+</script>
